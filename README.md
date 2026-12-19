@@ -78,6 +78,24 @@ If SMTP is not configured, results are still saved and shown in the portal — n
 - Add SMTP settings so patients receive email alerts.
 - Keep `data/` and `uploads/` backed up; they are excluded from git.
 
+## Deploying
+
+MedResults needs a **persistent filesystem** for the SQLite database (`data/`) and uploaded files (`uploads/`). It is a long-running Node.js server, so serverless platforms without a persistent disk (e.g. **Vercel**) are **not suitable** as-is — they would lose the database and uploads between requests. (Vercel would require replacing storage with external services such as Turso/Postgres + Vercel Blob.)
+
+Works well on **Render, Railway, Fly.io, or any VPS / Docker host**:
+
+1. Build the client (Render/VPS: `cd client && npm install && npm run build`; the Dockerfile does this for you).
+2. Start the server: `node server/index.js` (or `docker build -t medresults . && docker run ...`).
+3. Attach a persistent disk/volume and set:
+   - `HOST=0.0.0.0`
+   - `BASE_URL=https://your-domain`
+   - `COOKIE_SECURE=true`
+   - `TRUST_PROXY=true` (if behind a proxy/HTTPS terminator)
+   - `DATA_DIR=<disk>/data`
+   - `UPLOAD_DIR=<disk>/uploads`
+   - `JWT_SECRET`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and SMTP settings
+4. On first run the admin account is seeded from `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
 ## Tech
 
 - Node.js + Express

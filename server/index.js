@@ -13,8 +13,9 @@ const { sendResultReadyEmail, isConfigured: emailConfigured } = require('./servi
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || '127.0.0.1';
 const BASE_URL = process.env.BASE_URL || `http://127.0.0.1:${PORT}`;
-const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 // Behind a reverse proxy (HTTPS terminator) set TRUST_PROXY=true
@@ -374,6 +375,6 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Server error' });
 });
 
-app.listen(PORT, '127.0.0.1', () => {
-  console.log(`[medresults] Running at http://127.0.0.1:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`[medresults] Running at http://${HOST}:${PORT}`);
 });
