@@ -43,6 +43,8 @@ export const api = {
   staffResults: () => request('/api/staff/results'),
   postResult: (formData) =>
     request('/api/staff/results', { method: 'POST', body: formData }),
+  publishResult: (id) =>
+    request(`/api/staff/results/${id}/publish`, { method: 'POST' }),
 
   // admin
   adminDashboard: () => request('/api/admin/dashboard'),

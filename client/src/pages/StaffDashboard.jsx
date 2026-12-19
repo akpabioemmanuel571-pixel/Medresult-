@@ -30,6 +30,7 @@ export default function StaffDashboard() {
   const [resultBusy, setResultBusy] = useState(false);
   const [resultError, setResultError] = useState('');
   const [resultNotice, setResultNotice] = useState('');
+  const [publishing, setPublishing] = useState(null);
 
   const loadPatients = async (q = '') => {
     try {
@@ -117,6 +118,27 @@ export default function StaffDashboard() {
     }
   };
 
+  const publishResult = async (r) => {
+    setError('');
+    setNotice('');
+    setPublishing(r.id);
+    try {
+      const d = await api.publishResult(r.id);
+      let msg = `Result "${r.test_name}" for ${r.patient_name} is now published.`;
+      if (d.email && d.email.sent) msg += ' The patient was emailed.';
+      else if (d.email && d.email.reason === 'not_configured')
+        msg += ' (Email alerts are not configured, so no email was sent.)';
+      else if (d.email && d.email.reason === 'send_failed')
+        msg += ' (The email alert could not be sent.)';
+      setNotice(msg);
+      await loadResults();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setPublishing(null);
+    }
+  };
+
   return (
     <Layout
       title="Healthcare Professional"
@@ -161,6 +183,7 @@ export default function StaffDashboard() {
                     <th>Status</th>
                     <th>File</th>
                     <th>Posted</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -175,6 +198,19 @@ export default function StaffDashboard() {
                       <td><StatusBadge status={r.status} /></td>
                       <td>{r.has_file ? '📎' : '—'}</td>
                       <td className="muted small">{formatDateTime(r.created_at)}</td>
+                      <td>
+                        {r.status === 'pending' ? (
+                          <button
+                            className="btn btn-small btn-primary"
+                            disabled={publishing === r.id}
+                            onClick={() => publishResult(r)}
+                          >
+                            {publishing === r.id ? 'Publishing…' : 'Publish'}
+                          </button>
+                        ) : (
+                          <span className="muted small">—</span>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

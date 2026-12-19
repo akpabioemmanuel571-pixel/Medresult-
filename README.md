@@ -16,6 +16,7 @@ A simple portal where healthcare professionals post test results and patients vi
 1. **Staff** logs in and registers a patient using the email the patient gave at the hospital (name + temporary password).
 2. **Staff** posts a result for that patient: test name, test date, status, notes/result values, and an optional PDF/image.
 3. When a result is marked **Ready**, it appears in the patient's portal and (if SMTP is configured) the patient gets an email alert with a login link.
+   - Results posted as **Pending** are hidden from the patient. Staff can click **Publish** on a pending result to make it Ready (and send the email alert).
 4. **Patient** logs in and sees only their own results, with view/download for attachments.
 5. **Admin** sees totals and recent activity, and can create/remove staff accounts.
 
@@ -68,6 +69,14 @@ If SMTP is not configured, results are still saved and shown in the portal — n
 - Patients can only access their own results (enforced on the server).
 - Uploaded files are stored in `uploads/` and only served to authorized users.
 - Only PDF, PNG, JPG and WEBP files up to 10 MB are accepted.
+
+## Going live (production checklist)
+
+- Change `ADMIN_PASSWORD` and `JWT_SECRET` in `.env` before the first run.
+- Serve behind HTTPS and set `COOKIE_SECURE=true` (and `TRUST_PROXY=true` if behind a reverse proxy).
+- Set `BASE_URL` to your public URL (used in email links).
+- Add SMTP settings so patients receive email alerts.
+- Keep `data/` and `uploads/` backed up; they are excluded from git.
 
 ## Tech
 

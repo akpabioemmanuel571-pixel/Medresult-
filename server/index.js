@@ -17,6 +17,9 @@ const BASE_URL = process.env.BASE_URL || `http://127.0.0.1:${PORT}`;
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
+// Behind a reverse proxy (HTTPS terminator) set TRUST_PROXY=true
+if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(attachUser);
@@ -211,6 +214,10 @@ app.post('/api/staff/results', requireAuth(['staff']), upload.single('file'), as
       if (req.file) fs.unlink(req.file.path, () => {});
       return res.status(400).json({ error: 'Patient, test name and test date are required' });
     }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(test_date))) {
+      if (req.file) fs.unlink(req.file.path, () => {});
+      return res.status(400).json({ error: 'Test date must be in YYYY-MM-DD format' });
+    }
     const patient = db.prepare("SELECT * FROM users WHERE id = ? AND role='patient'").get(Number(patient_id));
     if (!patient) {
       if (req.file) fs.unlink(req.file.path, () => {});
@@ -235,7 +242,7 @@ app.post('/api/staff/results', requireAuth(['staff']), upload.single('file'), as
 
     const result = db.prepare('SELECT * FROM results WHERE id = ?').get(info.lastInsertRowid);
 
-    let email = { sent: false, reason: 'not_configured' };
+    let email = validStatus === 'ready' ? { sent: false, reason: 'not_configured' } : { sent: false, reason: 'not_attempted' };
     if (validStatus === 'ready') {
       email = await sendResultReadyEmail({
         to: patient.email,
@@ -251,6 +258,30 @@ app.post('/api/staff/results', requireAuth(['staff']), upload.single('file'), as
     console.error('[medresults] Post result error:', err);
     res.status(500).json({ error: 'Could not save result' });
   }
+});
+
+// Publish a pending result: make it visible to the patient and email them.
+app.post('/api/staff/results/:id/publish', requireAuth(['staff']), async (req, res) => {
+  const id = Number(req.params.id);
+  const result = db.prepare('SELECT * FROM results WHERE id = ?').get(id);
+  if (!result) return res.status(404).json({ error: 'Result not found' });
+  if (result.status === 'ready') return res.status(409).json({ error: 'This result is already published' });
+
+  db.prepare("UPDATE results SET status = 'ready' WHERE id = ?").run(id);
+
+  const patient = db.prepare('SELECT * FROM users WHERE id = ?').get(result.patient_id);
+  let email = { sent: false, reason: 'not_configured' };
+  if (patient) {
+    email = await sendResultReadyEmail({
+      to: patient.email,
+      patientName: patient.name,
+      testName: result.test_name,
+      loginUrl: `${BASE_URL}/patient/login`,
+    });
+  }
+
+  const updated = db.prepare('SELECT * FROM results WHERE id = ?').get(id);
+  res.json({ result: { id: updated.id, status: updated.status }, email });
 });
 
 // ---------- Patient ----------
@@ -310,12 +341,16 @@ app.get('/api/results/:id/file', (req, res) => {
   if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'File not found' });
 
   res.setHeader('Content-Type', result.file_mime || 'application/octet-stream');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader(
     'Content-Disposition',
-    `inline; filename="${encodeURIComponent(result.file_original_name || 'result')}"`
+    `inline; filename*=UTF-8''${encodeURIComponent(result.file_original_name || 'result')}`
   );
   fs.createReadStream(filePath).pipe(res);
 });
+
+// ---------- API 404 (JSON, never the SPA page) ----------
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 // ---------- Serve React build ----------
 const CLIENT_DIST = path.join(__dirname, '..', 'client', 'dist');

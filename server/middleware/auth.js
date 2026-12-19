@@ -15,7 +15,8 @@ function setSessionCookie(res, token) {
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false, // local/dev over http
+    // Set COOKIE_SECURE=true when serving over HTTPS (production)
+    secure: process.env.COOKIE_SECURE === 'true',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
