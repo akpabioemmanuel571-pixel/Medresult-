@@ -15,8 +15,8 @@ function setSessionCookie(res, token) {
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
-    // Set COOKIE_SECURE=true when serving over HTTPS (production)
-    secure: process.env.COOKIE_SECURE === 'true',
+    // Secure cookies on HTTPS; set COOKIE_SECURE=true when serving over HTTPS (auto on Vercel)
+    secure: process.env.COOKIE_SECURE === 'true' || Boolean(process.env.VERCEL),
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }

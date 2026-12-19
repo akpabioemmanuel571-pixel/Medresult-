@@ -25,6 +25,12 @@ export const api = {
       body: JSON.stringify({ email, password, role }),
     }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
+  register: (name, email, password) =>
+    request('/api/auth/register', {
+      method: 'POST',
+      headers: jsonHeaders,
+      body: JSON.stringify({ name, email, password }),
+    }),
   changePassword: (current_password, new_password) =>
     request('/api/auth/password', {
       method: 'POST',

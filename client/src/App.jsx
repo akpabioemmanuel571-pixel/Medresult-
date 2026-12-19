@@ -3,6 +3,7 @@ import { Routes, Route, Link } from 'react-router-dom';
 import { AuthProvider, ProtectedRoute } from './auth.jsx';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
 import PatientDashboard from './pages/PatientDashboard.jsx';
 import StaffDashboard from './pages/StaffDashboard.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
@@ -13,6 +14,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/patient/login" element={<Login role="patient" />} />
+        <Route path="/patient/register" element={<Register />} />
         <Route path="/staff/login" element={<Login role="staff" />} />
         <Route path="/admin/login" element={<Login role="admin" />} />
 

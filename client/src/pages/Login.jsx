@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth.jsx';
 
@@ -12,7 +12,9 @@ const titles = {
 export default function Login({ role }) {
   const { setUser } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const location = useLocation();
+  const state = location.state || {};
+  const [email, setEmail] = useState(state.registeredEmail || '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,6 +43,9 @@ export default function Login({ role }) {
         <h2>{meta.title}</h2>
         <p className="muted">{meta.sub}</p>
 
+        {state.registered && !error && (
+          <div className="alert success">Account created. Sign in with your email and password.</div>
+        )}
         {error && <div className="alert error">{error}</div>}
 
         <form onSubmit={submit} className="form">
@@ -70,6 +75,12 @@ export default function Login({ role }) {
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+
+        {role === 'patient' && (
+          <p className="muted small auth-switch">
+            New patient? <Link to="/patient/register">Create an account</Link>
+          </p>
+        )}
       </div>
     </div>
   );

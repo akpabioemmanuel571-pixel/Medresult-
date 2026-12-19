@@ -1,0 +1,10 @@
+{
+  "name": "medresults",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MedResults - simple portal for sharing test results",
+  "scripts": {
+    "start": "./start.sh",
+    "test": "node tests/api.test.mjs"
+  }
+}

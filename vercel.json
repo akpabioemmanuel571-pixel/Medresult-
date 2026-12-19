@@ -1,0 +1,13 @@
+{
+  "buildCommand": "npm --prefix server install --no-audit --no-fund && cd client && npm install --no-audit --no-fund && npm run build",
+  "outputDirectory": "client/dist",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "client/dist/**",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api" }
+  ]
+}

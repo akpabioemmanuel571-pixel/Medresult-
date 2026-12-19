@@ -287,7 +287,7 @@ export default function StaffDashboard() {
                 accept=".pdf,image/png,image/jpeg,image/webp"
                 onChange={(e) => setResultForm((f) => ({ ...f, file: e.target.files[0] || null }))}
               />
-              <span className="hint">PDF, PNG, JPG or WEBP · max 10 MB</span>
+              <span className="hint">PDF, PNG, JPG or WEBP · max 4 MB</span>
             </label>
 
             <label className="span-2">
